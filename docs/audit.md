@@ -30,9 +30,10 @@ feature set.
   `<name>.sticks.bak[.N]` instead of deleting it.
 - `src/os_detect.rs` — system package-manager probing (apt/dnf/pacman/
   apk/zypper/brew/choco/scoop/nix).
-- `src/updater.rs` — `sticks update`. **Currently refuses all automatic
-  replacement** ("cannot verify GitHub release artifacts") after hardened
-  install-path/version checks. Self-update is disabled pending M5.
+- `src/updater.rs` — `sticks update`. At the time of this audit it refused
+  all automatic replacement ("cannot verify GitHub release artifacts") after
+  hardened install-path/version checks. It now performs SHA256SUMS-verified
+  in-place updates.
 - `src/file_handler.rs` — safe writes: `write_new_file` (create_new),
   `write_atomic`, `ensure_path_available`, project-name validation incl.
   Windows reserved names.
@@ -61,9 +62,10 @@ feature set.
   invalid for MSVC.
 - `updater.rs` is already multi-OS (linux/macos/windows × x86_64/aarch64/
   armv7) with Homebrew/cargo/AUR/system-install routing.
-- CI: `build.yml` runs tests on **ubuntu only**; `release.yml` already
-  builds linux (x86_64/aarch64/armv7), macOS (x86_64/aarch64) and Windows
-  binaries plus `.deb`, and produces `SHA256SUMS`.
+- CI: at audit time `build.yml` ran tests on **ubuntu only**; it now runs on
+  an Ubuntu/macOS/Windows matrix. `release.yml` builds linux
+  (x86_64/aarch64/armv7), macOS (x86_64/aarch64) and Windows binaries plus
+  `.deb`, and produces `SHA256SUMS`.
 
 ## Suspected issues — verdicts
 
@@ -102,6 +104,7 @@ feature set.
 
 ## Test coverage (measured)
 
-229 `#[test]` functions across `tests/` + unit tests; `cargo test` all
-green; `cargo clippy --all-targets -- -D warnings` clean; edition 2024,
-rust 1.99.1. Line coverage not measured locally (tarpaulin runs in CI).
+229 `#[test]` functions across `tests/` + unit tests at audit time; `cargo
+test` all green; `cargo clippy --all-targets -- -D warnings` clean; edition
+2024, rust 1.99.1 then and 1.100.1 in the current CI. Line coverage not
+measured locally (tarpaulin runs in CI).
