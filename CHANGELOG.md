@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-07
+
+### Security
+
+- Updated `serde_json` to 1.0.157 to address RUSTSEC-2026-0650 (stack
+  overflow when parsing a `Value` from untrusted input) and
+  RUSTSEC-2026-0649 (deserializing `RawValue` from a `Map` skips JSON
+  validation).
+- Updated `rustix` to 1.1.6 to address RUSTSEC-2026-0486 (xattr
+  functions marked unwritten bytes as initialized for zero-length
+  buffers).
+
 ## [0.6.0] - 2026-11-24
 
 ### Added
