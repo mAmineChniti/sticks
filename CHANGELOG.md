@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-07
+
+### Fixed
+
+- `sticks update` now matches SHA256SUMS entries by artifact file name, so
+  checksum manifests that include artifact directories no longer reject valid
+  updates. Release checksums are now published with the same flat names as the
+  release assets.
+
+### Changed
+
+- CI workflows updated to Rust 1.100.1, `actions/download-artifact` v8,
+  cargo-tarpaulin 0.38.0, cargo-audit 0.23.0 and cargo-deny 0.22.3.
+
 ## [0.6.1] - 2026-12-07
 
 ### Security

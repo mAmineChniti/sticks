@@ -174,7 +174,7 @@ jobs:
       - name: Install Rust
         uses: actions-rust-lang/setup-rust-toolchain@v2
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
 
       - name: Install previous version via cargo
         run: |
@@ -305,8 +305,10 @@ jobs:
           export PATH="$HOME/.local/bin:$PATH"
           echo "🔄 Testing verified binary update from v${{ needs.get-versions.outputs.prev_version }} to v${{ needs.get-versions.outputs.new_version }}"
 
+          set +e
           sticks update > /tmp/update.log 2>&1
           UPDATE_EXIT=$?
+          set -e
 
           cat /tmp/update.log
 

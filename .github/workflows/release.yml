@@ -69,7 +69,7 @@ jobs:
       - name: Install Rust
         uses: actions-rust-lang/setup-rust-toolchain@v2
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
 
       - name: Run tests
         run: cargo test --verbose
@@ -90,7 +90,7 @@ jobs:
       - name: Install Rust
         uses: actions-rust-lang/setup-rust-toolchain@v2
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
 
       - name: Publish to crates.io
         # A failure here must fail the job: silently swallowing it makes the
@@ -115,7 +115,7 @@ jobs:
       - name: Install Rust
         uses: actions-rust-lang/setup-rust-toolchain@v2
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
 
       - name: Install cargo-deb
         run: cargo install cargo-deb --locked --version 3.8.0
@@ -155,7 +155,7 @@ jobs:
       - name: Install Rust
         uses: actions-rust-lang/setup-rust-toolchain@v2
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
           target: ${{ matrix.target }}
           cache: false
 
@@ -224,7 +224,7 @@ jobs:
       - name: Install Rust
         uses: actions-rust-lang/setup-rust-toolchain@v2
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
           target: ${{ matrix.target }}
           cache: false
 
@@ -266,7 +266,7 @@ jobs:
       - name: Install Rust
         uses: actions-rust-lang/setup-rust-toolchain@v2
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
           target: ${{ matrix.target }}
           cache: false
 
@@ -304,35 +304,44 @@ jobs:
           fetch-depth: 0
 
       - name: Download Linux artifacts
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           pattern: sticks-linux-*
           path: ./artifacts
 
       - name: Download Windows artifacts
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           pattern: sticks-windows-*
           path: ./artifacts
 
       - name: Download macOS artifacts
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           pattern: sticks-macos-*
           path: ./artifacts
 
       - name: Download Debian artifact
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: sticks-deb
           path: ./artifacts
 
+      # Release assets are uploaded flat, so the checksum manifest must use
+      # the same bare file names. Hashing the downloaded artifact directories
+      # directly would record paths like
+      # `./sticks-linux-x86_64-unknown-linux-gnu/sticks-linux-x86_64`, which
+      # `sticks update` cannot match against the published asset name.
       - name: Generate checksums
         run: |
+          set -euo pipefail
           cd ./artifacts
-          find . -type f ! -name 'SHA256SUMS' -print0 \
+          find . -type f ! -name 'SHA256SUMS' ! -name 'SHA256SUMS.minisig' -print0 \
             | sort -z \
-            | xargs -0 sha256sum > SHA256SUMS
+            | while IFS= read -r -d '' file; do
+                hash=$(sha256sum "$file")
+                printf '%s  %s\n' "${hash%% *}" "$(basename "$file")"
+              done > SHA256SUMS
           cat SHA256SUMS
 
       # Optional release signing: set the MINISIGN_SECRET_KEY (and

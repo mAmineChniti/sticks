@@ -590,11 +590,27 @@ fn parse_sha256sums(content: &str) -> Vec<(String, String)> {
 		.collect()
 }
 
-fn find_checksum<'a>(entries: &'a [(String, String)], artifact: &str) -> Option<&'a str> {
-	entries
+/// Release assets are published flat, but `sha256sum` output can include the
+/// directory the file was hashed in (e.g.
+/// `./sticks-linux-x86_64-unknown-linux-gnu/sticks-linux-x86_64`). Compare
+/// only the final component so both layouts name the same artifact.
+fn checksum_file_name(name: &str) -> &str {
+	name.rsplit(['/', '\\']).next().unwrap_or(name)
+}
+
+fn find_checksum<'a>(entries: &'a [(String, String)], artifact: &str) -> Result<Option<&'a str>> {
+	let artifact_name = checksum_file_name(artifact);
+	let mut matches = entries
 		.iter()
-		.find(|(_, name)| name == artifact)
-		.map(|(hash, _)| hash.as_str())
+		.filter(|(_, name)| checksum_file_name(name) == artifact_name);
+	let first = matches.next();
+	if matches.next().is_some() {
+		anyhow::bail!(
+			"SHA256SUMS contains multiple entries for {}; refusing to choose one",
+			artifact_name
+		);
+	}
+	Ok(first.map(|(hash, _)| hash.as_str()))
 }
 
 /// Verify `artifact_path` against the checksum recorded for `artifact_name`
@@ -602,7 +618,7 @@ fn find_checksum<'a>(entries: &'a [(String, String)], artifact: &str) -> Option<
 /// the installed binary is only replaced after this returns `Ok`.
 fn verify_artifact(sums_content: &str, artifact_path: &Path, artifact_name: &str) -> Result<()> {
 	let entries = parse_sha256sums(sums_content);
-	let expected = find_checksum(&entries, artifact_name).ok_or_else(|| {
+	let expected = find_checksum(&entries, artifact_name)?.ok_or_else(|| {
 		anyhow::anyhow!(
 			"SHA256SUMS does not list {} — refusing to install an unverified artifact",
 			artifact_name
@@ -794,6 +810,33 @@ mod tests {
 		let sum = sha256_hex(&artifact).unwrap();
 		let sums = format!("{sum}  ./sticks-linux-x86_64\n");
 		assert!(verify_artifact(&sums, &artifact, "sticks-linux-x86_64").is_ok());
+	}
+
+	#[test]
+	fn verify_artifact_accepts_checksum_with_directory_prefix() {
+		// GitHub Actions uploads artifacts from nested directories, so the
+		// published SHA256SUMS may name `./<artifact-dir>/sticks-linux-x86_64`
+		// even though the release asset itself is flat.
+		let dir = tempfile::tempdir().unwrap();
+		let artifact = dir.path().join("sticks-linux-x86_64");
+		std::fs::write(&artifact, "real binary bytes").unwrap();
+		let sum = sha256_hex(&artifact).unwrap();
+		let sums = format!("{sum}  ./sticks-linux-x86_64-unknown-linux-gnu/sticks-linux-x86_64\n");
+		assert!(verify_artifact(&sums, &artifact, "sticks-linux-x86_64").is_ok());
+	}
+
+	#[test]
+	fn verify_artifact_rejects_ambiguous_checksum_entries() {
+		let dir = tempfile::tempdir().unwrap();
+		let artifact = dir.path().join("sticks-linux-x86_64");
+		std::fs::write(&artifact, "real binary bytes").unwrap();
+		let sum = sha256_hex(&artifact).unwrap();
+		let sums = format!(
+			"{sum}  ./linux/sticks-linux-x86_64\n{}  ./mac/sticks-linux-x86_64\n",
+			"b".repeat(64)
+		);
+		let error = verify_artifact(&sums, &artifact, "sticks-linux-x86_64").unwrap_err();
+		assert!(error.to_string().contains("multiple entries"));
 	}
 
 	#[test]
