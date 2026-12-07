@@ -1,6 +1,6 @@
 # Roadmap
 
-Status as of the community-tooling push (post-0.4.1).
+Status as of the community-tooling push (post-0.6.2).
 
 ## Done
 

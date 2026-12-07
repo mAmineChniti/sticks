@@ -1,7 +1,9 @@
-# sticks audit (Phase 0)
+# sticks audit (Phase 0, historical)
 
 Date: 2026-11-12. Audited against the working tree, which contains ~3,500
-lines of uncommitted changes on top of `0.4.1` (`d1572de`).
+lines of uncommitted changes on top of `0.4.1` (`d1572de`). The current
+release is `0.6.2`; see `CHANGELOG.md` and `README.md` for the up-to-date
+feature set.
 
 ## Module layout
 

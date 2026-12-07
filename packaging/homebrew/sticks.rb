@@ -12,7 +12,7 @@ class Sticks < Formula
   license "MIT"
 
   # Update per release:
-  version "0.4.1"
+  version "0.6.2"
   if OS.mac?
     if Hardware::CPU.intel?
       url "https://github.com/mAmineChniti/sticks/releases/download/v#{version}/sticks-macos-x86_64"

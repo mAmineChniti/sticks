@@ -20,7 +20,7 @@
         pkgs = import nixpkgs { inherit system; };
         sticks = pkgs.rustPlatform.buildRustPackage {
           pname = "sticks";
-          version = "0.4.1";
+          version = "0.6.2";
           src = ./.;
           cargoHash = "sha256-REPLACE_WITH_CARGO_VENDOR_HASH";
           meta = with pkgs.lib; {

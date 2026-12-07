@@ -6,14 +6,14 @@
 # See: https://github.com/microsoft/winget-pkgs
 
 PackageIdentifier: mAmineChniti.sticks
-PackageVersion: 0.4.1
+PackageVersion: 0.6.2
 InstallerType: portable
 InstallModes:
   - portable
   - interactive
 Installers:
   - Architecture: x64
-    InstallerUrl: https://github.com/mAmineChniti/sticks/releases/download/v0.4.1/sticks-windows-x86_64.exe
+    InstallerUrl: https://github.com/mAmineChniti/sticks/releases/download/v0.6.2/sticks-windows-x86_64.exe
     InstallerSha256: REPLACE_WITH_SHA256_FROM_RELEASES_SHA256SUMS
 ManifestType: singleton
 ManifestVersion: 1.9.0
